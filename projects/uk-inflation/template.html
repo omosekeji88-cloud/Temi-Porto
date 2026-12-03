@@ -1,0 +1,32 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UK inflation | The return to 2%</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#192e32;background:#fafbf9}main{max-width:990px;margin:auto;padding:38px 24px}header{border-top:5px solid #176b64;padding-top:18px}small{color:#526664}h1{font: bold 44px/1.12 Georgia,serif;margin:12px 0}h2{font-size:22px;margin:0}p{max-width:72ch}section{border-top:1px solid #ccd6d3;padding:22px 0}.stats,.controls{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}.stats{margin:24px 0}.stats strong{display:block;font-size:32px;color:#176b64}.stats span{font-size:14px}select{font:inherit;padding:4px}svg{width:100%;display:block}svg text{font:13px system-ui;fill:#344e50}details{margin:12px 0}summary{cursor:pointer}table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:5px;border-bottom:1px solid #dce3df}td:first-child,th:first-child{text-align:left}a{color:#12675f}footer{color:#435957} @media(max-width:560px){main{padding:20px 14px}h1{font-size:34px}.stats{gap:12px}.stats strong{font-size:25px}}
+</style><main><header><small>WEEKLY DATA PROJECTS &nbsp; / &nbsp; 01 &nbsp; / &nbsp; UK ECONOMY</small><h1>UK inflation returned to 2%.<br>Did it stay there?</h1>
+<p>After peaking in October 2022, annual price growth first returned to 2% in May 2024. It exceeded that level in <b>{{months_back_above}} of the next {{subsequent_months}} months</b>, through October 2026.</p></header>
+<div class="stats"><div><strong>{{peak_rate}}%</strong><span>Peak annual inflation</span></div><div><strong>May 2024</strong><span>First return after the peak</span></div><div><strong>{{months_back_above}} / {{subsequent_months}}</strong><span>Subsequent months above 2%</span></div></div>
+<section><div class="controls"><h2>Annual change in UK consumer prices</h2><label>Period <select id="period"><option value="">Full period</option></select></label></div>
+<p><small>Monthly observations &middot; dashed line: 2% benchmark</small></p><svg id="chart" role="img" aria-label="Monthly annual inflation rate with a two per cent reference line"></svg>
+<p aria-live="polite" id="reading"></p>
+<details><summary>Monthly figures</summary><table><thead><tr><th>Month</th><th>Annual CPI rate</th><th>Change from prior month (pp)</th></tr></thead><tbody id="table"></tbody></table></details></section>
+<section><h2>Why it matters</h2><p>A single month at 2% was a poor guide to what followed. For a budget review, track how long inflation stays near a benchmark, not just when it first crosses it.</p><p>These figures measure how much prices changed over twelve months. A drop in the rate means prices rose more slowly, not that the earlier price increases were reversed. A national average need not match any one household's costs.</p></section>
+<footer><a href="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23">Office for National Statistics, CPI series D7G7</a> &middot; January 2021 to October 2026 &middot; <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a> &middot; <a href="analysis.sql">Analysis SQL</a></footer></main>
+<script>
+const rows=__DATA__, $=id=>document.getElementById(id), period=$('period'), svg=$('chart');
+const date=m=>new Date(m+'-01T00:00:00Z').toLocaleDateString('en-GB',{year:'numeric',month:'short',timeZone:'UTC'});
+for(const year of new Set(rows.map(r=>r.month.slice(0,4))))period.add(new Option(year,year));
+function line(x1,y1,x2,y2,extra){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" '+extra+'/>'}
+function label(x,y,t,anchor){return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>'}
+function draw(){
+ const r=rows.filter(v=>v.month.startsWith(period.value)), w=Math.max(275,svg.clientWidth), h=255, x=i=>40+i*(w-52)/(r.length-1), y=v=>h-28-v*17;
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ let g='';
+ for(const n of [0,2,4,6,8,10,12])g+=line(39,y(n),w-12,y(n),n===2?'stroke="#a7522b" stroke-dasharray="5 4"':'stroke="#dce3df"')+label(33,y(n)+4,n+'%','end');
+ g+='<polyline fill="none" stroke="#176b64" stroke-width="3" points="'+r.map((v,i)=>x(i)+','+y(v.rate)).join(' ')+'"/>';
+ for(const [i,v] of r.entries())g+='<circle cx="'+x(i)+'" cy="'+y(v.rate)+'" r="4" fill="#176b64"><title>'+date(v.month)+': '+v.rate.toFixed(1)+'%</title></circle>';
+ svg.innerHTML=g+label(40,h-4,date(r[0].month),'start')+label(w-10,h-4,date(r.at(-1).month),'end');
+ const peak=r.reduce((a,b)=>a.rate>=b.rate?a:b);
+ $('reading').textContent='Selected period: '+r.filter(v=>v.rate>2).length+' of '+r.length+' months above 2%. Highest rate: '+peak.rate.toFixed(1)+'% in '+date(peak.month)+'.';
+ $('table').innerHTML=r.map(v=>'<tr><td>'+date(v.month)+'</td><td>'+v.rate.toFixed(1)+'%</td><td>'+(v.change_pp===null?'Not available':v.change_pp.toFixed(1))+'</td></tr>').join('');
+}period.onchange=draw;window.addEventListener('resize',draw);draw();
+</script></html>
