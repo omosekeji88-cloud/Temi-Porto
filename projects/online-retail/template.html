@@ -1,0 +1,25 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>November or December? | Online retail in Great Britain</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafaf8;color:#202825;font:16px/1.55 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:32px 24px}header{border-top:5px solid #17655b;padding-top:14px}small,.meta{color:#52625b}h1{font:700 44px/1.12 Georgia,serif;margin:14px 0}h2{font-size:23px;line-height:1.2}p{max-width:72ch}.answer{font-size:20px}section{border-top:1px solid #bdc8bf;margin-top:27px}.years{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}button{padding:6px 13px;border:1px solid #9baba1;border-radius:3px;color:#253c32;background:white;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#203f36;color:white}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #90500e;outline-offset:2px}.plot{max-width:810px}.row{display:grid;grid-template-columns:3ch 1fr 5ch;align-items:center;gap:12px;margin:5px 0;font-variant-numeric:tabular-nums}.track{background:#e8eeeb}.bar{background:#81988b;height:13px}.peak{background:#915022}.nov{background:#17655b}.num{text-align:right}.summary{font-weight:600}.facts{padding:14px 0;border-top:1px solid #cad4cd;border-bottom:1px solid #cad4cd}th,td{text-align:left;padding:5px 9px;border-bottom:1px solid #d2dad4}table{border-collapse:collapse}details{margin:16px 0}summary{cursor:pointer}a{color:#185b50}footer{margin-top:24px;color:#46554d}@media(max-width:590px){main{padding:18px 14px}h1{font-size:34px}.answer{font-size:18px}}
+</style><main><header><small>RETAIL INTELLIGENCE &nbsp; / &nbsp; GREAT BRITAIN &nbsp; / &nbsp; 2018–2025</small>
+<h1>November or December for online retail?</h1><p class="answer">November took a larger share of retail spending online than December in <strong>all eight years</strong>. But it wasn’t always the busiest month by that measure: January led in 2021 and 2022.</p></header>
+<section><h2>When did online sales take the largest share?</h2><p>Percentage of retail sales made online, by month. Each year uses the same scale, from 0% to 40%.</p>
+<div class="years" id="years" role="group" aria-label="Select year"></div><p class="summary" id="readout" aria-live="polite"></p>
+<div class="plot" id="plot" aria-label="Monthly online share"></div></section>
+<section><h2>Plan for November, then check order volumes</h2><p>In 2025, online sales accounted for 32.5% of retail spending in November and 29.6% in December: a gap of 2.9 percentage points. A December-only plan would miss the earlier shift towards online shopping.</p>
+<p class="facts"><strong>What the figures cannot tell us:</strong> share is not order count. A smaller share of a larger market can still mean more parcels. Use your own weekly orders, basket sizes and delivery times before assigning warehouse shifts.</p>
+<details><summary>November and December: all eight comparisons</summary><table><thead><tr><th>Year</th><th>Nov</th><th>Dec</th><th>Gap (pp)</th></tr></thead><tbody id="table"></tbody></table></details></section>
+<footer>Source: <a href="https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/j4mc/drsi">ONS Retail Sales Index, series J4MC</a>. Complete calendar years only; 2026 excluded. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. <a href="analysis.sql">View the SQL and data</a>.</footer></main>
+<script>
+const rows=__ROWS__,years=__YEARS__,names='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),get=id=>document.getElementById(id);
+function draw(y){
+ const d=years.find(v=>v.year===y),r=rows.filter(v=>v.year===y);
+ get('readout').textContent=y+': '+names[Number(d.peak_months)-1]+' ranked first. November exceeded December by '+d.gap_pp.toFixed(1)+' percentage points.';
+ get('plot').innerHTML=r.map(v=>'<div class="row"><span>'+names[v.month-1]+'</span><div class="track"><div class="bar '+(v.month===11?'nov':v.place===1?'peak':'')+'" style="width:'+v.share/40*100+'%"></div></div><span class="num">'+v.share.toFixed(1)+'%</span></div>').join('');
+ for(const b of get('years').children)b.setAttribute('aria-pressed',String(+b.textContent===y));
+}
+for(const d of years){const b=document.createElement('button');b.type='button';b.textContent=d.year;b.onclick=()=>draw(d.year);get('years').append(b)}
+get('table').innerHTML=years.map(d=>'<tr><th scope="row">'+d.year+'</th><td>'+d.november.toFixed(1)+'%</td><td>'+d.december.toFixed(1)+'%</td><td>'+d.gap_pp.toFixed(1)+'</td></tr>').join('');
+draw(years.at(-1).year);
+</script></html>
