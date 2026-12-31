@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How reliable was a January interest budget? | Temidayo Omosekeji</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172f35;background:#f8faf9;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;padding:32px 24px}
+header{border-top:5px solid #125b58;padding:15px 0}
+small,footer{color:#4c6267;font-size:14px}
+h1{font:bold 44px/1.1 Georgia,serif;margin:16px 0;max-width:780px}
+h2{font-size:21px;margin:0}
+p{max-width:75ch;margin:8px 0 16px}
+.controls,.key,header div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.controls{background:#e1eeeb;padding:14px 20px}
+input{accent-color:#125b58;width:100%;max-width:390px}
+output{font-size:22px;font-weight:bold}
+.visuals{display:grid;grid-template-columns:1.16fr 1fr;background:white}
+section{padding:22px;min-width:0}
+section+section{border-left:1px solid #dce2df}
+.key{font-size:14px;margin:12px 0}
+.low{color:#106360}.high{color:#a53719}
+button{font:inherit;color:inherit;cursor:pointer}
+.row{width:100%;padding:9px 7px;display:grid;align-items:center;grid-template-columns:5ch 1fr 9ch;gap:6px;border:1px solid transparent;border-radius:4px;background:none;text-align:left}
+.row:hover{background:#f4f7f6}
+.row[aria-pressed=true]{border-color:#46696b;background:#f3f8f7;font-weight:bold}
+.track{height:23px;position:relative;background:linear-gradient(to right,transparent calc(50% - .5px),#929f9e calc(50% - .5px),#929f9e calc(50% + .5px),transparent calc(50% + .5px))}
+.track i{position:absolute;top:4px;height:15px;background:currentColor}
+.row span:last-child{text-align:right}
+.amount{font:bold 34px/1.3 Georgia,serif;margin:12px 0}
+dl{margin:10px 0}dl div{display:flex;justify-content:space-between;border-bottom:1px solid #e0e6e4;padding:7px 0}dd{font-weight:600;margin:0}
+details{margin-top:16px}summary{cursor:pointer;color:#105957;font-weight:600}
+table{font-size:14px;width:100%;border-collapse:collapse}
+th,td{text-align:right;border-bottom:1px solid #dce2df;padding:5px 2px}th:first-child,td:first-child{text-align:left}
+a{color:#105957}footer{border-top:1px solid #d3deda;padding-top:14px}
+:focus-visible{outline:3px solid #2267b8;outline-offset:2px}
+@media(max-width:790px){.visuals{grid-template-columns:1fr}section+section{border:0;border-top:1px solid #dce2df}h1{font-size:34px}main{padding:20px 12px}section,.controls{padding:16px 10px}.row{padding:9px 3px}.key{gap:4px}input{max-width:none}}
+</style>
+<main>
+<header>
+<div><small>UK TREASURY ANALYSIS &nbsp; / &nbsp; 2020–2025</small><small>Temidayo Omosekeji</small></div>
+<h1>How reliable was a January interest budget?</h1>
+<p>Using the Bank Rate on 1 January for the whole year left the biggest shortfall in <strong>2022</strong>. For every £100,000 borrowed, the modelled cost exceeded the budget by <strong>£1,216</strong>. In 2020 the same approach overestimated the cost by £522.</p>
+</header>
+<div class="controls">
+<label for="balance"><b>Illustrative balance</b></label>
+<output id="cash" for="balance">£100,000</output>
+<input type="range" min="10000" max="1000000" step="10000" value="100000" id="balance">
+</div>
+<div class="visuals">
+<section><h2>Annual cost minus budget</h2>
+<div class="key"><b class="low">Below budget</b><span>£0</span><b class="high">Above budget</b></div>
+<div id="annual" role="group" aria-label="Select a year for its interest breakdown"></div>
+<small>Select a year for its breakdown. Each bar starts at zero.</small>
+</section>
+<section>
+<div aria-live="polite" aria-atomic="true"><h2 id="heading"></h2><div class="amount" id="delta"></div>
+<dl><div><dt>1 January rate</dt><dd id="opening"></dd></div>
+<div><dt>Daily average rate</dt><dd id="weighted"></dd></div>
+<div><dt>January budget</dt><dd id="budget"></dd></div>
+<div><dt>Modelled cost</dt><dd id="actual"></dd></div></dl></div>
+<details><summary>See the rate changes</summary>
+<table><thead><tr><th>From</th><th>Rate</th><th>Days</th><th>Cost</th></tr></thead><tbody id="spans"></tbody></table>
+<small>The first row carries forward the rate in force on 1 January. Rounding can affect totals.</small></details>
+</section></div>
+<section><h2>What this means for budgeting</h2>
+<p>Update the interest estimate when rates change. Timing matters: the December 2021 rise affected just 16 days, whereas 2022 saw eight increases across the year.</p>
+<p><b>Model assumptions.</b> The balance stays constant and tracks Bank Rate immediately. Each day accrues simple interest at the annual rate divided by 365, or 366 in a leap year. This isolates the effect of rate changes. Real borrowing costs may include margins, fees, reset delays and repayments. This is a historical comparison, not a forecast.</p>
+</section>
+<footer>Source: <a href="https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp">Bank of England, official Bank Rate history</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Data copyright the Governor and Company of the Bank of England. <a href="https://github.com/omosekeji88-cloud/Temi-Porto/tree/main/projects/bank-rate-budget">SQL, data and validation</a>.</footer>
+</main>
+<script>
+const data=__BUDGETS__;
+const get=id=>document.getElementById(id);
+const money=n=>n.toLocaleString('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0});
+const rate=n=>n.toFixed(2)+'%';
+const maxGap=Math.max(...data.map(d=>Math.abs(d.gap_pp)));
+let selected=2022;
+for(const d of data){
+  const b=document.createElement('button');
+  b.className='row';
+  const pos=d.gap_pp>0, w=Math.abs(d.gap_pp)*49/maxGap;
+  b.innerHTML='<span>'+d.y+'</span><span class="track" aria-hidden="true"><i class="'+(pos?'high':'low')+'" style="'+(pos?'left':'right')+':50%;width:'+w+'%"></i></span><span></span>';
+  b.onclick=()=>{selected=d.y;render()};
+  get('annual').append(b);
+}
+function render(){
+  const balance=Number(get('balance').value);
+  get('cash').textContent=money(balance);
+  get('balance').setAttribute('aria-valuetext',money(balance));
+  for(const [i,d] of data.entries()){
+    const b=get('annual').children[i];
+    b.setAttribute('aria-pressed',String(d.y===selected));
+    b.lastElementChild.textContent=(d.gap_pp>0?'+':'')+money(d.gap_pp*balance/100);
+  }
+  const d=data.find(r=>r.y===selected);
+  get('heading').textContent=selected+' breakdown';
+  get('delta').className='amount '+(d.gap_pp>0?'high':'low');
+  get('delta').textContent=money(Math.abs(d.gap_pp)*balance/100)+(d.gap_pp>0?' over':' under');
+  for(const k of ['opening','weighted']) get(k).textContent=rate(d[k]);
+  get('budget').textContent=money(d.opening*balance/100);
+  get('actual').textContent=money(d.weighted*balance/100);
+  get('spans').innerHTML=d.periods.map(p=>{
+    const date=new Date(p.start_date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+    return '<tr><th scope="row">'+date+'</th><td>'+rate(p.rate)+'</td><td>'+p.days+'</td><td>'+money(p.rate*balance*p.days/(100*d.days_in_year))+'</td></tr>';
+  }).join('');
+}
+get('balance').oninput=render;
+render();
+</script></html>
